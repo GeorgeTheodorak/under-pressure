@@ -1,0 +1,48 @@
+{% extends 'admin.layout' %}
+
+{% block title %}Νέος χρήστης{% endblock %}
+
+{% block admin_body %}
+  <div class="admin-card">
+    <h1>Νέος χρήστης</h1>
+    <p style="color:var(--admin-muted);margin:0 0 1.5rem;font-size:0.95rem">Δημιούργησε λογαριασμό διαχειριστή ή σπουδαστή.</p>
+
+    <form class="admin-form" method="post" action="{{ route('admin.users.store') }}">
+      <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+
+      <label for="name">Όνομα</label>
+      <input id="name" type="text" name="name" value="{{ old('name')|e }}" required maxlength="255" />
+      {% if errors.has('name') %}
+        <p class="admin-error">{{ errors.first('name')|e }}</p>
+      {% endif %}
+
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" value="{{ old('email')|e }}" required />
+      {% if errors.has('email') %}
+        <p class="admin-error">{{ errors.first('email')|e }}</p>
+      {% endif %}
+
+      <label for="password">Κωδικός</label>
+      <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password" />
+      {% if errors.has('password') %}
+        <p class="admin-error">{{ errors.first('password')|e }}</p>
+      {% endif %}
+
+      <label for="password_confirmation">Επιβεβαίωση κωδικού</label>
+      <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" />
+
+      <label for="role">Ρόλος</label>
+      <select id="role" name="role" required>
+        <option value="">— Επίλεξε —</option>
+        <option value="admin"{% if old('role') == 'admin' %} selected{% endif %}>Διαχειριστής</option>
+        <option value="student"{% if old('role') == 'student' %} selected{% endif %}>Σπουδαστής</option>
+      </select>
+      {% if errors.has('role') %}
+        <p class="admin-error">{{ errors.first('role')|e }}</p>
+      {% endif %}
+
+      <button type="submit" class="btn">Δημιουργία</button>
+      <a href="{{ route('admin.users.index') }}" class="btn btn-ghost" style="margin-left:0.5rem;text-decoration:none;display:inline-block">Ακύρωση</a>
+    </form>
+  </div>
+{% endblock %}

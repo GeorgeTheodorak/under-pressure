@@ -1,0 +1,99 @@
+{% extends 'admin.layout' %}
+
+{% block title %}Συνδρομές — {{ user.name|e }}{% endblock %}
+
+{% block admin_body %}
+  <div class="admin-card">
+    <p style="margin:0 0 1rem">
+      <a href="{{ route('admin.users.index') }}" style="font-size:0.9rem;color:var(--admin-muted)">← Όλοι οι χρήστες</a>
+    </p>
+    <h1>Μηνιαίες συνδρομές</h1>
+    <p style="color:var(--admin-muted);margin:0 0 1.5rem;font-size:0.95rem">
+      <strong>{{ user.name|e }}</strong> · {{ user.email|e }}
+      {% if user.role == 'student' %}
+        <span class="admin-badge admin-badge--student" style="margin-left:0.35rem">Σπουδαστής</span>
+      {% else %}
+        <span class="admin-badge admin-badge--admin" style="margin-left:0.35rem">Διαχειριστής</span>
+      {% endif %}
+    </p>
+
+    {% if session('status') %}
+      <div class="admin-flash">{{ session('status')|e }}</div>
+    {% endif %}
+
+    <h2 style="font-size:1rem;margin:0 0 1rem">Νέα / ενημέρωση μήνα</h2>
+    <form class="admin-form" method="post" action="{{ route('admin.users.fees.store', user) }}" style="margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--admin-border)">
+      <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end">
+        <div>
+          <label for="year">Έτος</label>
+          <input id="year" type="number" name="year" required min="2000" max="2100" value="{{ current_year }}" style="max-width:120px" />
+        </div>
+        <div>
+          <label for="month">Μήνας</label>
+          <select id="month" name="month" required style="max-width:240px">
+            {% for m, label in month_names %}
+              <option value="{{ m }}"{% if m == current_month %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="amount">Ποσό (€)</label>
+          <input id="amount" type="number" name="amount" required min="0" step="0.01" value="{{ old('amount', '0') }}" style="max-width:140px" />
+        </div>
+        <div>
+          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin-top:1.65rem">
+            <input type="checkbox" name="is_paid" value="1"{% if old('is_paid') %} checked{% endif %} />
+            <span>Πληρωμένο</span>
+          </label>
+        </div>
+        <div>
+          <button type="submit" class="btn" style="margin-top:1.65rem">Αποθήκευση μήνα</button>
+        </div>
+      </div>
+      {% if errors.has('year') %}<p class="admin-error">{{ errors.first('year')|e }}</p>{% endif %}
+      {% if errors.has('month') %}<p class="admin-error">{{ errors.first('month')|e }}</p>{% endif %}
+      {% if errors.has('amount') %}<p class="admin-error">{{ errors.first('amount')|e }}</p>{% endif %}
+    </form>
+
+    <h2 style="font-size:1rem;margin:0 0 1rem">Καταχωρήσεις</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Μήνας</th>
+            <th>Πληρωμένο</th>
+            <th>Ποσό (€)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fee in fees %}
+            <tr>
+              <td>{{ fee.year_month|date('m/Y') }}</td>
+              <td>{% if fee.is_paid %}Ναι{% else %}Όχι{% endif %}</td>
+              <td>{{ fee.amount|number_format(2, ',', '.') }}</td>
+              <td style="white-space:nowrap">
+                <a href="{{ route('admin.users.fees.edit', { user: user, fee: fee }) }}">Επεξεργασία</a>
+                ·
+                <form class="inline-form" method="post" action="{{ route('admin.users.fees.destroy', { user: user, fee: fee }) }}" style="display:inline" onsubmit="return confirm('Διαγραφή αυτής της εγγραφής;');">
+                  <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="_method" value="DELETE" />
+                  <button type="submit" style="background:none;border:none;color:var(--admin-accent);cursor:pointer;padding:0;font:inherit;text-decoration:underline">Διαγραφή</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" style="color:var(--admin-muted)">Δεν υπάρχουν ακόμη καταχωρήσεις.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination %}
+      <div class="admin-pagination">{{ pagination|raw }}</div>
+    {% endif %}
+  </div>
+{% endblock %}

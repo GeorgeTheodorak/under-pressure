@@ -1,0 +1,93 @@
+{% extends 'layouts.base' %}
+{% set footer_copyright = 'Under Pressure. Όλα τα δικαιώματα διατηρούνται.' %}
+
+{% block main %}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <img
+        src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=2000&q=80"
+        alt=""
+        width="2000"
+        height="1333"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="hero-content">
+      <p class="hero-kicker">Total body fitness · Αθήνα</p>
+      <h1 id="hero-title">Δύναμη. Τεχνική. Ψυχραιμία.</h1>
+      <p class="hero-sub">Krav Maga, λειτουργική προπόνηση και combat fitness σε ένα χώρο που σέβεται τον στόχο σου.</p>
+      <p class="hero-address">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        Μωραϊτίνη 29, Αθήνα 104 45
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ route('programs') }}">Δες το πρόγραμμα</a>
+        <a class="btn btn-ghost" href="{{ route('contact') }}">Επικοινωνία</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container reveal" aria-labelledby="programs-heading">
+    <div class="section-head">
+      <p class="section-kicker">Προγράμματα</p>
+      <h2 id="programs-heading">Τρεις πυλώνες προπόνησης</h2>
+      <p>Από την αυτοάμυνα και την πολεμική εφαρμογή μέχρι τη λειτουργική ενδυνάμωση και την ευελιξία.</p>
+    </div>
+    <div class="programs-grid">
+      <article class="program-card">
+        <h3>Krav Maga</h3>
+        <p>Σύστημα αυτοάμυνας που διδάσκει πώς να αποφεύγονται, να αντιμετωπίζονται και να ξεπερνιούνται επιθέσεις και βία — με ρεαλιστική μεθοδολογία.</p>
+        <p style="margin-top: 1rem"><a href="{{ route('krav-maga') }}">Μάθε περισσότερα →</a></p>
+      </article>
+      <article class="program-card">
+        <h3>Functional training</h3>
+        <p>Λειτουργική προπόνηση που αναπτύσσει ή προσομοιώνει κινήσεις ώστε οι καθημερινές σου δραστηριότητες να γίνονται πιο εύκολες και ασφαλείς.</p>
+      </article>
+      <article class="program-card">
+        <h3>Combat fitness</h3>
+        <p>Πρόγραμμα ενδυνάμωσης και ανάπτυξης μυϊκής μάζας στοχευμένο στη χρήση σε πολεμικές τέχνες και υψηλή ένταση.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="quote-block" aria-labelledby="quote-heading">
+    <h2 id="quote-heading" class="visually-hidden">Ρήση ιδρυτή Krav Maga</h2>
+    <div class="quote-inner">
+      <blockquote cite="https://en.wikipedia.org/wiki/Imi_Lichtenfeld">
+        <p>So that one may walk in peace</p>
+      </blockquote>
+      <cite>Imi Lichtenfeld <span class="role">Ιδρυτής Krav Maga</span></cite>
+    </div>
+  </section>
+
+  <section class="container reveal" aria-labelledby="team-heading">
+    <div class="section-head">
+      <p class="section-kicker">Ομάδα</p>
+      <h2 id="team-heading">Γνώρισε τους προπονητές</h2>
+      <p>Εκπαιδευτές με εμπειρία σε Krav Maga, strength &amp; conditioning και yoga.</p>
+    </div>
+    {% include 'partials.trainers-grid' with { show_trainer_certs: false } %}
+    <p style="margin-top: 2rem; text-align: center">
+      <a class="btn btn-ghost" href="{{ route('about') }}">Η φιλοσοφία μας</a>
+    </p>
+  </section>
+
+  <section class="container map-section reveal" aria-labelledby="map-heading">
+    <div class="section-head">
+      <p class="section-kicker">Τοποθεσία</p>
+      <h2 id="map-heading">Βρείτε μας εδώ</h2>
+      <p>Μωραϊτίνη 29, 104 45 Αθήνα</p>
+    </div>
+    <div class="map-frame">
+      <iframe
+        title="Χάρτης — Under Pressure, Μωραϊτίνη 29 Αθήνα"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Μωραϊτίνη+29+Αθήνα&output=embed"
+      ></iframe>
+    </div>
+  </section>
+{% endblock %}

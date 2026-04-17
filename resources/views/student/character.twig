@@ -1,0 +1,271 @@
+{% extends 'layouts.base' %}
+
+{% block head_extra %}
+  {{ vite(['resources/js/character-avatar.js']) }}
+{% endblock %}
+
+{% import _self as ch %}
+
+{% macro ico_external() %}
+<svg class="cc-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+{% endmacro %}
+
+{% macro ico_shuffle() %}
+<svg class="cc-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+{% endmacro %}
+
+{% macro ico_f() %}<svg class="cc-gender-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M12 11.5V20M9 17h6"/></svg>{% endmacro %}
+{% macro ico_m() %}<svg class="cc-gender-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="9" r="3.5"/><path d="M13.5 11.5 20 5"/><path d="M17 5h3v3"/></svg>{% endmacro %}
+
+{% block main %}
+  <section class="cc" aria-labelledby="cc-title">
+    <div class="container cc-inner">
+      {% if flash_ok %}
+        <p class="flash-banner flash-banner--ok cc-flash" role="status">{{ flash_ok|e }}</p>
+      {% endif %}
+      {% if flash_error %}
+        <p class="flash-banner flash-banner--error cc-flash" role="alert">{{ flash_error|e }}</p>
+      {% endif %}
+
+      <header class="cc-top">
+        <div class="cc-top-text">
+          <p class="cc-eyebrow">Under Pressure</p>
+          <h1 id="cc-title" class="cc-title">{% if has_character %}Ο χαρακτήρας σου{% else %}Νέος χαρακτήρας{% endif %}</h1>
+          <p class="cc-sub">Φτιάξε το εικονίδιό σου, αποθήκευσέ το στο προφίλ και εξοπλίσου για το dungeon.</p>
+        </div>
+        <nav class="cc-nav" aria-label="Πλοήγηση">
+          <a href="{{ route('student.dashboard') }}" class="cc-link">Λογαριασμός</a>
+          <a href="{{ route('student.dungeon') }}" class="cc-link">Dungeon</a>
+        </nav>
+      </header>
+
+      {# Έμπνευση: ανεξάρτητο project — όχι αντιγραφή UI #}
+      <aside class="cc-inspire">
+        <div class="cc-inspire-body">
+          <span class="cc-inspire-mark" aria-hidden="true">◇</span>
+          <div class="cc-inspire-copy">
+            <p class="cc-inspire-title">Έμπνευση (εξωτερικό)</p>
+            <p class="cc-inspire-text">
+              Το <a href="https://charactercreator.org" class="cc-inspire-site" target="_blank" rel="noopener noreferrer">Character Creator</a>
+              (ανοικτό project στο <a href="https://github.com/ubik23/charactercreator" class="cc-inspire-git" target="_blank" rel="noopener noreferrer">GitHub</a>) είναι άλλη εμπειρία· εδώ έχεις δικό μας builder και δική μας ροή — όχι το ίδιο εργαλείο.
+            </p>
+          </div>
+          <a href="https://charactercreator.org" class="cc-inspire-cta" target="_blank" rel="noopener noreferrer">
+            {{ ch.ico_external() }}
+            <span>charactercreator.org</span>
+          </a>
+        </div>
+      </aside>
+
+      <div class="cc-work">
+        {# Στήλη προεπισκόπησης #}
+        <div class="cc-pane cc-pane--view">
+          <p id="character-preview-heading" class="visually-hidden">Προεπισκόπηση πλήρους σώματος</p>
+          <div class="cc-frame">
+            <div class="cc-frame-inner">
+              <div id="character-preview-skeleton" class="cc-skeleton" aria-hidden="true"></div>
+              <div
+                class="cc-mount"
+                id="character-live-preview"
+                data-user-id="{{ user.id }}"
+                data-presets="{{ presets_json|e('html_attr') }}"
+              ></div>
+            </div>
+            <p class="cc-frame-note">Ολόκληρη η σιλουέτα · κεντραρισμένη προβολή</p>
+          </div>
+        </div>
+
+        {# Στήλη δεδομένων + επεξεργασία #}
+        <div class="cc-pane cc-pane--tools">
+          <div class="cc-strip">
+            <div class="cc-stat">
+              <span class="cc-stat-k">Lv</span>
+              <span class="cc-stat-v">{{ level_progress.level }}</span>
+            </div>
+            <div class="cc-stat cc-stat--grow">
+              <span class="cc-stat-k">XP</span>
+              <div class="cc-xpbar" role="progressbar" aria-valuenow="{{ level_progress.percent_to_next }}" aria-valuemin="0" aria-valuemax="100">
+                <span class="cc-xpbar-fill" style="width: {{ level_progress.percent_to_next }}%"></span>
+              </div>
+              <span class="cc-stat-meta">{{ level_progress.total_xp }}</span>
+            </div>
+            <div class="cc-stat">
+              <span class="cc-stat-k">Μάχης</span>
+              <span class="cc-stat-v">{{ combat_breakdown.combat_level }}</span>
+            </div>
+            <div class="cc-stat">
+              <span class="cc-stat-k">◎</span>
+              <span class="cc-stat-v">{{ wallet_coins }}</span>
+            </div>
+            <p class="cc-xp-hint">Σκάλα επιπέδων από παρουσίες: L2 <strong>+1</strong>, L3 <strong>+2</strong>, L4 <strong>+4</strong>, L5 <strong>+5</strong>, μετά <strong>+{{ level_visit_increment_default }}</strong> ανά επίπεδο. Μία μονάδα ≈ <strong>{{ visit_xp_unit }}</strong> XP. Επίπεδο τώρα: <strong>{{ level_progress.level }}</strong> — έως το επόμενο: <strong>{{ level_progress.xp_remaining_to_next }}</strong> XP.</p>
+          </div>
+
+          <div class="cc-rpg">
+            <h3 class="cc-rpg-title">Στατιστικά μάχης</h3>
+            <p class="cc-rpg-lead">Όλα ξεκινούν από 1. Σε κάθε νέο επίπεδο (XP) κερδίζεις <strong>1 πόντο</strong> για <strong>ένα</strong> από τα τρία.</p>
+            <ul class="cc-rpg-list">
+              <li><span class="cc-rpg-k">Αντοχή</span> <strong>{{ combat_stats.stamina }}</strong> — μέγιστη ζωή στο dungeon</li>
+              <li><span class="cc-rpg-k">Δύναμη</span> <strong>{{ combat_stats.strength }}</strong> — ζημιά (μπουνιά / κλωτσιά)</li>
+              <li><span class="cc-rpg-k">Ευελιξία</span> <strong>{{ combat_stats.agility }}</strong> — πιθανότητα dodge ~{{ dodge_pct }}%</li>
+            </ul>
+            {% if combat_stats.unspent > 0 %}
+              <p class="cc-rpg-unspent">Διαθέσιμοι πόντοι: <strong>{{ combat_stats.unspent }}</strong></p>
+              <div class="cc-rpg-actions">
+                <form method="post" action="{{ route('student.character.stats') }}" class="cc-rpg-form">
+                  <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="stat" value="stamina" />
+                  <button type="submit" class="cc-mini-btn">+ Αντοχή</button>
+                </form>
+                <form method="post" action="{{ route('student.character.stats') }}" class="cc-rpg-form">
+                  <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="stat" value="strength" />
+                  <button type="submit" class="cc-mini-btn">+ Δύναμη</button>
+                </form>
+                <form method="post" action="{{ route('student.character.stats') }}" class="cc-rpg-form">
+                  <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="stat" value="agility" />
+                  <button type="submit" class="cc-mini-btn">+ Ευελιξία</button>
+                </form>
+              </div>
+            {% else %}
+              <p class="cc-rpg-note">Δεν υπάρχουν αδιάθετοι πόντοι — κέρδισε XP με παρουσίες για νέο επίπεδο.</p>
+            {% endif %}
+          </div>
+
+          <details class="cc-fold" open>
+            <summary class="cc-fold-sum">Μαγαζί · εξοπλισμός</summary>
+            <div class="cc-fold-body">
+              {% set slot_labels = { weapon: 'Όπλο', armor: 'Πανοπλία', head: 'Κεφαλή' } %}
+              <div class="cc-shop-equip">
+                {% for slot_key, slot_label in slot_labels %}
+                  <form class="cc-equip" method="post" action="{{ route('student.character.shop.equip') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="slot" value="{{ slot_key|e('html_attr') }}" />
+                    <label class="cc-equip-lbl">{{ slot_label|e }}</label>
+                    <div class="cc-equip-row">
+                      <select name="item_id" class="cc-select" aria-label="{{ slot_label|e }}">
+                        <option value="">—</option>
+                        {% for item in shop_items_by_slot[slot_key] %}
+                          {% if item.id in gear_owned %}
+                            <option value="{{ item.id|e('html_attr') }}"{% if gear_equipped[slot_key] == item.id %} selected{% endif %}>{{ item.name|e }} (+{{ item.level_bonus }})</option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="cc-mini-btn">Equip</button>
+                    </div>
+                  </form>
+                {% endfor %}
+              </div>
+              <ul class="cc-catalog">
+                {% for slot_key, slot_label in slot_labels %}
+                  {% for item in shop_items_by_slot[slot_key] %}
+                    <li class="cc-catalog-item">
+                      <div>
+                        <span class="cc-catalog-name">{{ item.name|e }}</span>
+                        <span class="cc-catalog-meta">{{ slot_label|e }} · +{{ item.level_bonus }} · {{ item.price }}◎</span>
+                      </div>
+                      {% if item.id in gear_owned %}
+                        <span class="cc-owned">Έχεις</span>
+                      {% else %}
+                        <form method="post" action="{{ route('student.character.shop.buy') }}" class="cc-buy">
+                          <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="item_id" value="{{ item.id|e('html_attr') }}" />
+                          <button type="submit" class="cc-mini-btn cc-mini-btn--buy"{% if wallet_coins < item.price %} disabled{% endif %}>Αγορά</button>
+                        </form>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+          </details>
+
+          <div class="cc-editor">
+            <h2 class="cc-editor-title">Εμφάνιση</h2>
+            <p class="cc-editor-lead">Άλλαξε τις επιλογές — η προεπισκόπηση αριστερά ενημερώνεται αμέσως.</p>
+
+            <form id="character-form" method="post" action="{{ route('student.character.update') }}" novalidate class="cc-form">
+              <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+
+              <fieldset class="cc-field">
+                <legend class="cc-legend">Φύλο</legend>
+                <div class="cc-seg" role="radiogroup" aria-label="Φύλο">
+                  <label class="cc-seg-item">
+                    <input type="radio" name="gender" value="female" class="cc-sr"{% if form_defaults.gender == 'female' %} checked{% endif %} />
+                    <span class="cc-seg-face">{{ ch.ico_f() }}</span>
+                    <span class="cc-seg-txt">Γυναίκα</span>
+                  </label>
+                  <label class="cc-seg-item">
+                    <input type="radio" name="gender" value="male" class="cc-sr"{% if form_defaults.gender == 'male' %} checked{% endif %} />
+                    <span class="cc-seg-face">{{ ch.ico_m() }}</span>
+                    <span class="cc-seg-txt">Άνδρας</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="cc-field">
+                <legend class="cc-legend">Δέρμα</legend>
+                <div class="cc-rail">
+                  {% for key, hex in presets.skin %}
+                    <label class="cc-dotwrap">
+                      <input type="radio" name="skin" value="{{ key|e }}" class="cc-sr"{% if form_defaults.skin == key %} checked{% endif %} />
+                      <span class="cc-dot" style="--c: {{ hex|e('html_attr') }}" title="{{ swatch_labels.skin[key]|default(key)|e }}"></span>
+                      <span class="cc-dotlbl">{{ swatch_labels.skin[key]|default(key)|e }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+
+              <fieldset class="cc-field">
+                <legend class="cc-legend">Μαλλιά</legend>
+                <div class="cc-rail">
+                  {% for key, hex in presets.hair_color %}
+                    <label class="cc-dotwrap">
+                      <input type="radio" name="hair_color" value="{{ key|e }}" class="cc-sr"{% if form_defaults.hair_color == key %} checked{% endif %} />
+                      <span class="cc-dot" style="--c: {{ hex|e('html_attr') }}"></span>
+                      <span class="cc-dotlbl">{{ swatch_labels.hair_color[key]|default(key)|e }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+
+              <fieldset class="cc-field">
+                <legend class="cc-legend">Μπλούζα</legend>
+                <div class="cc-rail">
+                  {% for key, hex in presets.shirt %}
+                    <label class="cc-dotwrap">
+                      <input type="radio" name="shirt" value="{{ key|e }}" class="cc-sr"{% if form_defaults.shirt == key %} checked{% endif %} />
+                      <span class="cc-dot" style="--c: {{ hex|e('html_attr') }}"></span>
+                      <span class="cc-dotlbl">{{ swatch_labels.shirt[key]|default(key)|e }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+
+              <fieldset class="cc-field">
+                <legend class="cc-legend">Χτένισμα</legend>
+                <div class="cc-chips">
+                  {% for label in avatar_variant_labels %}
+                    <label class="cc-chip">
+                      <input type="radio" name="hair_style" value="{{ loop.index0 }}" class="cc-sr"{% if form_defaults.hair_style == loop.index0 %} checked{% endif %} />
+                      <span class="cc-chip-n">{{ loop.index }}</span>
+                      <span class="cc-chip-t">{{ label|e }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+
+              <div class="cc-actions">
+                <button type="button" class="cc-btn cc-btn--ghost" id="character-randomize">
+                  {{ ch.ico_shuffle() }}
+                  Τυχαίο
+                </button>
+                <button type="submit" class="cc-btn cc-btn--primary character-save-btn" id="character-save">Αποθήκευση</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'layouts.base' %}
+
+{% block main %}
+  <header class="page-hero">
+    <div class="container">
+      <p class="section-kicker" style="margin-bottom: 0.5rem">Μαθητές</p>
+      <h1>Σύνδεση</h1>
+      <p>Συνδέσου για να καταγράφεις παρουσίες με το QR στο γυμναστήριο και να βλέπεις το σερί σου.</p>
+    </div>
+  </header>
+
+  <section class="container reveal" style="padding-top: 2rem; padding-bottom: 4rem; max-width: 32rem">
+    <div class="contact-form student-auth-card">
+      <form method="post" action="{{ route('student.login') }}" autocomplete="off">
+        <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email')|e }}" required autofocus />
+        {% if errors.has('email') %}
+          <p class="form-error">{{ errors.first('email')|e }}</p>
+        {% endif %}
+
+        <label for="password">Κωδικός</label>
+        <input id="password" type="password" name="password" required />
+        {% if errors.has('password') %}
+          <p class="form-error">{{ errors.first('password')|e }}</p>
+        {% endif %}
+
+        <label class="student-auth-remember">
+          <input type="checkbox" name="remember" value="1" />
+          <span>Να με θυμάσαι</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem">Σύνδεση</button>
+      </form>
+      {% if config_get('attendance.student_registration_enabled') %}
+        <p class="student-auth-footer">
+          Δεν έχεις λογαριασμό; <a href="{{ route('student.register') }}">Εγγραφή</a>
+        </p>
+      {% endif %}
+      <p class="student-auth-footer">
+        <a href="{{ route('home') }}">← Επιστροφή στην αρχική</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

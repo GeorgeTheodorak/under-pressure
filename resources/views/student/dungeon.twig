@@ -1,0 +1,198 @@
+{% extends 'layouts.base' %}
+
+{% block head_extra %}
+  {{ vite(['resources/js/character-avatar.js', 'resources/js/dungeon-battle.js']) }}
+{% endblock %}
+
+{% block main %}
+  <header class="page-hero">
+    <div class="container">
+      <p class="section-kicker" style="margin-bottom: 0.5rem">Dungeon</p>
+      <h1>Κάστρο των κακών επιλογών</h1>
+      <p>Μάχη με <strong>μπουνιά</strong> ή <strong>κλωτσιά</strong> — 50% πιθανότητα χτυπήματος. <strong>Δύναμη</strong> ρυθμίζει ζημιά, <strong>αντοχή</strong> τη ζωή σου, <strong>ευελιξία</strong> το dodge (~{{ dodge_chance_pct }}% τώρα). Ανέβασε stats στον χαρακτήρα όταν ανεβαίνεις επίπεδο.</p>
+      <p class="dungeon-subnav">
+        <a href="{{ route('student.dashboard') }}" class="btn btn-ghost">← Ο λογαριασμός μου</a>
+        <a href="{{ route('student.character') }}" class="btn btn-ghost">Χαρακτήρας</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="container reveal dungeon-page">
+    {% if flash_fight %}
+      <div class="flash-banner {% if flash_fight.won is defined and flash_fight.won %}flash-banner--ok{% else %}flash-banner--error{% endif %}" role="status">
+        {% if flash_fight.message is defined %}
+          {{ flash_fight.message|e }}
+        {% endif %}
+        {% if flash_fight.won and flash_fight.points_earned is defined and flash_fight.points_earned %}
+          <span class="dungeon-flash-meta">(+{{ flash_fight.points_earned }} dungeon{% if flash_fight.bonus_xp is defined and flash_fight.bonus_xp %}, +{{ flash_fight.bonus_xp }} XP{% endif %})</span>
+        {% endif %}
+        {% if flash_fight.lines is defined %}
+          <ul class="dungeon-round-log">
+            {% for line in flash_fight.lines %}
+              <li>{{ line|e }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if flash_fight.equipped is defined and flash_fight.equipped|length > 0 %}
+          <p class="dungeon-flash-gear">Equip: {% for row in flash_fight.equipped %}<span class="dungeon-gear-pill">{{ row.slot_label|e }}: {{ row.name|e }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if flash_battle_round %}
+      <div class="flash-banner flash-banner--ok dungeon-round-flash" role="status">
+        <ul class="dungeon-round-log">
+          {% for line in flash_battle_round.lines %}
+            <li>{{ line|e }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="dungeon-grid">
+      <div class="dungeon-panel dungeon-panel--stats">
+        <p class="dungeon-stat-label">Επίπεδο μάχης (gear)</p>
+        <p class="dungeon-stat-value">{{ combat_level }}</p>
+        <p class="dungeon-stat-hint">Βάση {{ character_base_level }} + εξοπλισμός +{{ gear_bonus }}. Σύνολο XP: {{ user.attendance_points }}.</p>
+
+        <p class="dungeon-stat-label" style="margin-top: 1rem">Στατιστικά</p>
+        <p class="dungeon-stat-hint">Αντοχή <strong>{{ combat_stats.stamina }}</strong> · Δύναμη <strong>{{ combat_stats.strength }}</strong> · Ευελιξία <strong>{{ combat_stats.agility }}</strong></p>
+
+        <p class="dungeon-stat-label" style="margin-top: 1.25rem">Πόντοι dungeon</p>
+        <p class="dungeon-stat-value dungeon-stat-value--gold" id="dungeon-points-value">{{ dungeon_points }}</p>
+
+        <p class="dungeon-stat-label" style="margin-top: 1rem">Ρεκόρ νικών (σειρά)</p>
+        <p class="dungeon-stat-value" id="dungeon-streak-value">{{ dungeon_state.best_streak }}</p>
+        <p class="dungeon-stat-hint">Ολοκληρώσεις dungeon: <span id="dungeon-runs-value">{{ dungeon_state.runs_cleared }}</span></p>
+      </div>
+
+      <div
+        class="dungeon-panel dungeon-panel--fight"
+        id="dungeon-battle-root"
+        data-start-url="{{ route('student.dungeon.battle.start') }}"
+        data-turn-url="{{ route('student.dungeon.battle.turn') }}"
+        data-csrf-token="{{ csrf_token() }}"
+        data-hit-chance-pct="{{ hit_chance_pct }}"
+        data-dmg-punch="{{ dmg_preview.punch }}"
+        data-dmg-kick="{{ dmg_preview.kick }}"
+      >
+        {% if encounter.enemy %}
+          {% set e = encounter.enemy %}
+          <h2 class="dungeon-enemy-title">{{ e.name|e }}</h2>
+          <p class="dungeon-enemy-level">Επίπεδο εχθρού: <strong>{{ e.level }}</strong> (μέγ. {{ enemy_max }})</p>
+          <p class="dungeon-wave">Μάχη {{ encounter.wave }} / {{ encounter.total_waves }}</p>
+
+          <div class="dungeon-battle-arena" aria-label="Προεπισκόπηση μάχης">
+            <div class="dungeon-battle-side">
+              <p class="dungeon-battle-tag">Εσύ</p>
+              <div class="dungeon-battle-frame">
+                <div id="dungeon-player-skeleton" class="character-preview-skeleton dungeon-battle-skeleton" aria-hidden="true"></div>
+                <div
+                  id="dungeon-player-avatar"
+                  class="dungeon-battle-mount"
+                  data-user-id="{{ user.id }}"
+                  data-presets="{{ character_presets_json|e('html_attr') }}"
+                  data-config="{{ character_config_json|e('html_attr') }}"
+                ></div>
+              </div>
+              <p class="dungeon-battle-lvl">Μάχης {{ combat_level }}{% if gear_bonus > 0 %} <span class="dungeon-battle-gear">(+{{ gear_bonus }} εξοπλ.)</span>{% endif %}</p>
+              {% if equipped_rows|length > 0 %}
+                <ul class="dungeon-equip-list" aria-label="Εξοπλισμένα">
+                  {% for row in equipped_rows %}
+                    <li><span class="dungeon-equip-slot">{{ row.slot_label|e }}</span> {{ row.name|e }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+
+            <div class="dungeon-battle-vs-col" aria-hidden="true">
+              <span class="dungeon-battle-vs-big">VS</span>
+            </div>
+
+            <div class="dungeon-battle-side">
+              <p class="dungeon-battle-tag">Εχθρός</p>
+              <div class="dungeon-battle-frame dungeon-battle-frame--foe">
+                <div id="dungeon-enemy-skeleton" class="character-preview-skeleton dungeon-battle-skeleton" aria-hidden="true"></div>
+                <div
+                  id="dungeon-enemy-avatar"
+                  class="dungeon-battle-mount"
+                  data-enemy-id="{{ e.id }}"
+                  data-enemy-level="{{ e.level }}"
+                ></div>
+              </div>
+              <p class="dungeon-battle-lvl">Επίπεδο {{ e.level }}</p>
+            </div>
+          </div>
+
+          <div id="dungeon-battle-inline-alert" class="dungeon-battle-inline-alert is-hidden" role="status" hidden></div>
+
+          <div id="dungeon-battle-idle" {% if battle_state %}hidden{% endif %}>
+            <p class="dungeon-hint dungeon-hint--ok">Πάτα έναρξη για turn-based μάχη. Ο εχθρός απαντά με μπουνιά ή κλωτσιά · μπορείς να κάνεις dodge με ευελιξία.</p>
+            <form method="post" action="{{ route('student.dungeon.battle.start') }}" class="dungeon-fight-form">
+              <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-primary dungeon-fight-btn">Έναρξη μάχης</button>
+            </form>
+          </div>
+
+          <div id="dungeon-battle-active" {% if not battle_state %}hidden{% endif %}>
+            <div id="dungeon-battle-log-wrap" class="dungeon-battle-log-wrap" {% if not battle_state %}hidden{% endif %}>
+              <p class="dungeon-battle-log-heading">Ιστορικό μάχης</p>
+              <div class="dungeon-battle-log" id="dungeon-battle-log" role="log" aria-live="polite">
+                {% if battle_state and battle_state.rounds is defined and battle_state.rounds|length > 0 %}
+                  {% for round in battle_state.rounds %}
+                    <div class="dungeon-battle-log-round">
+                      {% if round.player is defined and round.player %}
+                        <p class="dungeon-battle-log-line dungeon-battle-log-line--you">Εσύ · {{ round.player.line|e }}</p>
+                      {% endif %}
+                      {% if round.enemy is defined and round.enemy %}
+                        <p class="dungeon-battle-log-line dungeon-battle-log-line--foe">{{ round.enemy.line|e }}</p>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                {% elseif battle_state and battle_state.log is defined %}
+                  {% for line in battle_state.log %}
+                    <p class="dungeon-battle-log-line">{{ line|e }}</p>
+                  {% endfor %}
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="dungeon-hp-panel" aria-live="polite">
+              <div class="dungeon-hp-row">
+                <span class="dungeon-hp-label">Εσύ</span>
+                <div class="dungeon-hp-bar"><span class="dungeon-hp-fill dungeon-hp-fill--player" {% if battle_state %}style="width: {{ (battle_state.player_hp / battle_state.player_max * 100)|round(1) }}%"{% else %}style="width: 100%"{% endif %}></span></div>
+                <span class="dungeon-hp-num dungeon-hp-num--player">{% if battle_state %}{{ battle_state.player_hp }} / {{ battle_state.player_max }}{% else %}—{% endif %}</span>
+              </div>
+              <div class="dungeon-hp-row">
+                <span class="dungeon-hp-label">Εχθρός</span>
+                <div class="dungeon-hp-bar"><span class="dungeon-hp-fill dungeon-hp-fill--foe" {% if battle_state %}style="width: {{ (battle_state.enemy_hp / battle_state.enemy_max * 100)|round(1) }}%"{% else %}style="width: 100%"{% endif %}></span></div>
+                <span class="dungeon-hp-num dungeon-hp-num--foe">{% if battle_state %}{{ battle_state.enemy_hp }} / {{ battle_state.enemy_max }}{% else %}—{% endif %}</span>
+              </div>
+            </div>
+
+            <p class="dungeon-hit-hint">Πιθανότητα χτυπήματος: <strong>{{ hit_chance_pct }}%</strong> — αν πετύχει, ζημιά όπως παρακάτω.</p>
+
+            <div class="dungeon-move-grid">
+              <form method="post" action="{{ route('student.dungeon.battle.turn') }}" class="dungeon-move-form">
+                <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="move" value="punch" />
+                <button type="submit" class="btn btn-primary dungeon-move-btn" {% if not battle_state %}disabled{% endif %}>Μπουνιά <span class="dungeon-dmg-preview">~{{ dmg_preview.punch }} dmg</span> <span class="dungeon-pct">({{ hit_chance_pct }}%)</span></button>
+              </form>
+              <form method="post" action="{{ route('student.dungeon.battle.turn') }}" class="dungeon-move-form">
+                <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="move" value="kick" />
+                <button type="submit" class="btn btn-primary dungeon-move-btn" {% if not battle_state %}disabled{% endif %}>Κλωτσιά <span class="dungeon-dmg-preview">~{{ dmg_preview.kick }} dmg</span> <span class="dungeon-pct">({{ hit_chance_pct }}%)</span></button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p class="dungeon-empty">Δεν υπάρχει διαθέσιμος εχθρός αυτή τη στιγμή.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dungeon-legal">
+      <p>Μπουνιά / κλωτσιά, ζωή από αντοχή, dodge από ευελιξία — εξισορρόπησε στον χαρακτήρα.</p>
+    </div>
+  </section>
+{% endblock %}

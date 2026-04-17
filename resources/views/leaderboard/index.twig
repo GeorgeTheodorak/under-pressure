@@ -1,0 +1,58 @@
+{% extends 'layouts.base' %}
+
+{% block main %}
+  <header class="page-hero">
+    <div class="container">
+      <p class="section-kicker" style="margin-bottom: 0.5rem">Gamification</p>
+      <h1>Κατάταξη</h1>
+      <p>Σύγκρινε πόντους, σερί και παρουσίες με την κοινότητα.</p>
+    </div>
+  </header>
+
+  <section class="container reveal" style="padding-top: 2rem; padding-bottom: 4rem">
+    <nav class="leaderboard-tabs" aria-label="Κατατάξεις">
+      <a href="{{ route('leaderboard', { tab: 'points' }) }}" class="leaderboard-tab{% if tab == 'points' %} is-active{% endif %}">Πόντοι</a>
+      <a href="{{ route('leaderboard', { tab: 'streak_best' }) }}" class="leaderboard-tab{% if tab == 'streak_best' %} is-active{% endif %}">Καλύτερο σερί</a>
+      <a href="{{ route('leaderboard', { tab: 'streak_current' }) }}" class="leaderboard-tab{% if tab == 'streak_current' %} is-active{% endif %}">Τρέχον σερί</a>
+      <a href="{{ route('leaderboard', { tab: 'month' }) }}" class="leaderboard-tab{% if tab == 'month' %} is-active{% endif %}">Μήνας</a>
+      <a href="{{ route('leaderboard', { tab: 'week' }) }}" class="leaderboard-tab{% if tab == 'week' %} is-active{% endif %}">Εβδομάδα</a>
+    </nav>
+
+    {% if tab == 'month' %}
+      <p class="leaderboard-period">Περίοδος: <strong>{{ month_label|e }}</strong> (ημερολογιακός μήνας)</p>
+    {% elseif tab == 'week' %}
+      <p class="leaderboard-period">Εβδομάδα: <strong>{{ week_label|e }}</strong> (Δευτέρα–Κυριακή)</p>
+    {% endif %}
+
+    {% if not config_get('leaderboard.show_full_names') %}
+      <p class="leaderboard-privacy">Εμφανίζονται συντομευμένα ονόματα για την ιδιωτικότητα. Οι διαχειριστές βλέπουν πλήρη στοιχεία στον πίνακα διαχείρισης.</p>
+    {% endif %}
+
+    <div class="schedule-table-wrap leaderboard-table-wrap">
+      <table class="schedule-table leaderboard-table">
+        <thead>
+          <tr>
+            <th scope="col">Θέση</th>
+            <th scope="col">Όνομα</th>
+            <th scope="col">{{ value_heading|e }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr{% if highlight_user_id and row.user_id == highlight_user_id %} class="leaderboard-row--me"{% endif %}>
+              <td class="leaderboard-rank">{{ row.rank }}</td>
+              <td>{{ row.display_name|e }}</td>
+              <td><strong>{{ row.value }}</strong></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="3" class="leaderboard-empty">Δεν υπάρχουν ακόμα δεδομένα για αυτή την κατάταξη.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="leaderboard-footnote">Οι παρουσίες υπολογίζονται από QR check-in. Μέγιστο {{ config_get('leaderboard.limit') }} θέσεις ανά λίστα.</p>
+  </section>
+{% endblock %}

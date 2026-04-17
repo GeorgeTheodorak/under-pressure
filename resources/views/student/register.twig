@@ -1,0 +1,47 @@
+{% extends 'layouts.base' %}
+
+{% block main %}
+  <header class="page-hero">
+    <div class="container">
+      <p class="section-kicker" style="margin-bottom: 0.5rem">Μαθητές</p>
+      <h1>Εγγραφή</h1>
+      <p>Δημιούργησε λογαριασμό μαθητή για παρουσίες και σερί μέσω QR.</p>
+    </div>
+  </header>
+
+  <section class="container reveal" style="padding-top: 2rem; padding-bottom: 4rem; max-width: 32rem">
+    <div class="contact-form student-auth-card">
+      <form method="post" action="{{ route('student.register') }}" autocomplete="off">
+        <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+        <label for="name">Όνομα</label>
+        <input id="name" type="text" name="name" value="{{ old('name')|e }}" required maxlength="255" autocomplete="name" />
+        {% if errors.has('name') %}
+          <p class="form-error">{{ errors.first('name')|e }}</p>
+        {% endif %}
+
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email')|e }}" required autocomplete="email" />
+        {% if errors.has('email') %}
+          <p class="form-error">{{ errors.first('email')|e }}</p>
+        {% endif %}
+
+        <label for="password">Κωδικός (τουλάχιστον 8 χαρακτήρες)</label>
+        <input id="password" type="password" name="password" required autocomplete="new-password" />
+        {% if errors.has('password') %}
+          <p class="form-error">{{ errors.first('password')|e }}</p>
+        {% endif %}
+
+        <label for="password_confirmation">Επιβεβαίωση κωδικού</label>
+        <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" />
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem">Δημιουργία λογαριασμού</button>
+      </form>
+      <p class="student-auth-footer">
+        Έχεις ήδη λογαριασμό; <a href="{{ route('student.login') }}">Σύνδεση</a>
+      </p>
+      <p class="student-auth-footer">
+        <a href="{{ route('home') }}">← Επιστροφή στην αρχική</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'admin.layout' %}
+
+{% block title %}QR παρουσιών{% endblock %}
+
+{% block admin_body %}
+  {% if flash_ok %}
+    <p class="admin-flash" style="margin-bottom:1rem">{{ flash_ok|e }}</p>
+  {% endif %}
+
+  <div class="admin-card">
+    <h1>Κωδικοί QR παρουσίας</h1>
+    <p style="color:var(--admin-muted);margin:0 0 1rem;font-size:0.95rem">
+      Εκτύπωσε QR που δείχνει στο URL παρακάτω. Οι μαθητές συνδέονται και σαρώνουν — καταγράφεται μία παρουσία ανά ημέρα.
+    </p>
+    <p style="margin:0">
+      <a href="{{ route('admin.attendance-tokens.create') }}" class="btn" style="display:inline-block;text-decoration:none">Νέος κωδικός</a>
+    </p>
+  </div>
+
+  {% for t in tokens %}
+    <div class="admin-card admin-qr-card">
+      <div class="admin-qr-card__head">
+        <h2 style="margin:0;font-size:1.1rem">{{ t.label|e }}</h2>
+        <span class="admin-badge {% if t.is_active %}admin-badge--student{% else %}admin-badge--admin{% endif %}">
+          {% if t.is_active %}Ενεργό{% else %}Ανενεργό{% endif %}
+        </span>
+      </div>
+      {% set check_url = url(route('attendance.check-in', { token: t.token })) %}
+      <p style="margin:0.75rem 0;font-size:0.85rem;word-break:break-all;color:var(--admin-muted)">
+        <strong style="color:var(--admin-text)">URL:</strong><br />
+        <a href="{{ check_url|e }}" style="color:var(--admin-accent)">{{ check_url|e }}</a>
+      </p>
+      <div class="admin-qr-wrap">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ check_url|url_encode }}"
+          width="180"
+          height="180"
+          alt="QR παρουσίας"
+          loading="lazy"
+        />
+      </div>
+      <div class="admin-qr-actions">
+        <form class="inline-form" method="post" action="{{ route('admin.attendance-tokens.toggle', { attendance_qr_token: t.id }) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-ghost" style="font-size:0.85rem">
+            {% if t.is_active %}Απενεργοποίηση{% else %}Ενεργοποίηση{% endif %}
+          </button>
+        </form>
+        <form class="inline-form" method="post" action="{{ route('admin.attendance-tokens.destroy', { attendance_qr_token: t.id }) }}" onsubmit="return confirm('Διαγραφή αυτού του κωδικού;');">
+          <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="_method" value="DELETE" />
+          <button type="submit" class="btn btn-ghost" style="font-size:0.85rem;color:#ff8a80">Διαγραφή</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <div class="admin-card">
+      <p style="margin:0;color:var(--admin-muted)">Δεν υπάρχουν κωδικοί ακόμα. Δημιούργησε έναν για να εκτυπώσεις QR.</p>
+    </div>
+  {% endfor %}
+{% endblock %}

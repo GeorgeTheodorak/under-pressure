@@ -1,0 +1,77 @@
+{% extends 'layouts.base' %}
+
+{% block main %}
+  <header class="page-hero">
+    <div class="container">
+      <p class="section-kicker" style="margin-bottom: 0.5rem">Παρουσία</p>
+      <h1>Επιβεβαίωση τοποθεσίας</h1>
+      <p>Για την καταχώρηση παρουσίας χρειαζόμαστε την <strong>εγκεκριμένη</strong> τοποθεσία του κινητού σου ενώ βρίσκεσαι στο χώρο ({{ qr_label|e }}).</p>
+    </div>
+  </header>
+
+  <section class="container reveal" style="padding-top: 2rem; padding-bottom: 4rem; max-width: 32rem">
+    {% if flash_error %}
+      <p class="flash-banner flash-banner--error" role="alert">{{ flash_error|e }}</p>
+    {% endif %}
+
+    <div class="contact-form attendance-geo-card">
+      <p class="attendance-geo-note">Χρησιμοποίησε <strong>Chrome/Safari</strong> και επίτρεψε την πρόσβαση στην τοποθεσία όταν το ζητήσει το πρόγραμμα περιήγησης. Αν αρνηθείς, δεν μπορεί να καταχωρηθεί παρουσία.</p>
+
+      <form id="attendance-geo-form" method="post" action="{{ route('attendance.check-in.store', { token: token }) }}" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="latitude" id="geo-lat" value="" />
+        <input type="hidden" name="longitude" id="geo-lng" value="" />
+
+        <p id="geo-status" class="attendance-geo-status" aria-live="polite"></p>
+
+        <button type="button" id="geo-btn" class="btn btn-primary" style="width: 100%">Λήψη τοποθεσίας &amp; καταχώρηση</button>
+      </form>
+
+      <p class="attendance-geo-foot">
+        Επιτρεπόμενη ακτίνα από το κέντρο του γυμναστηρίου: <strong>~{{ radius_m }} m</strong>.
+      </p>
+      <p class="attendance-geo-foot">
+        <a href="{{ route('student.dashboard') }}">← Πίσω στον λογαριασμό</a>
+      </p>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var form = document.getElementById("attendance-geo-form");
+      var btn = document.getElementById("geo-btn");
+      var lat = document.getElementById("geo-lat");
+      var lng = document.getElementById("geo-lng");
+      var status = document.getElementById("geo-status");
+
+      if (!form || !btn || !lat || !lng || !status) return;
+
+      if (!navigator.geolocation) {
+        status.textContent = "Το πρόγραμμα περιήγησης δεν υποστηρίζει τοποθεσία. Άνοιξε τη σελίδα από το κινητό σου.";
+        btn.disabled = true;
+        return;
+      }
+
+      btn.addEventListener("click", function () {
+        status.textContent = "Λήψη τοποθεσίας…";
+        btn.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            lat.value = String(pos.coords.latitude);
+            lng.value = String(pos.coords.longitude);
+            status.textContent = "Έλεγχος…";
+            form.submit();
+          },
+          function (err) {
+            btn.disabled = false;
+            var msg = "Δεν ήταν δυνατή η λήψη τοποθεσίας.";
+            if (err && err.code === 1) msg = "Άρνησες την πρόσβαση στην τοποθεσία. Επίτρεψέ την στις ρυθμίσεις του browser και δοκίμασε ξανά.";
+            status.textContent = msg;
+          },
+          { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+        );
+      });
+    })();
+  </script>
+{% endblock %}

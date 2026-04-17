@@ -1,0 +1,32 @@
+{% extends 'admin.layout' %}
+
+{% block title %}Επεξεργασία συνδρομής — {{ user.name|e }}{% endblock %}
+
+{% block admin_body %}
+  <div class="admin-card">
+    <p style="margin:0 0 1rem">
+      <a href="{{ route('admin.users.fees.index', user) }}" style="font-size:0.9rem;color:var(--admin-muted)">← Μηνιαίες συνδρομές</a>
+    </p>
+    <h1>Επεξεργασία μήνα</h1>
+    <p style="color:var(--admin-muted);margin:0 0 1.5rem">{{ user.name|e }} · <strong>{{ fee.year_month|date('m/Y') }}</strong></p>
+
+    <form class="admin-form" method="post" action="{{ route('admin.users.fees.update', { user: user, fee: fee }) }}">
+      <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="_method" value="PUT" />
+
+      <label for="amount">Ποσό (€)</label>
+      <input id="amount" type="number" name="amount" required min="0" step="0.01" value="{{ old('amount', fee.amount) }}" />
+      {% if errors.has('amount') %}
+        <p class="admin-error">{{ errors.first('amount')|e }}</p>
+      {% endif %}
+
+      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin-top:1rem">
+        <input type="checkbox" name="is_paid" value="1"{% if fee.is_paid %} checked{% endif %} />
+        <span>Πληρωμένο</span>
+      </label>
+
+      <button type="submit" class="btn">Αποθήκευση</button>
+      <a href="{{ route('admin.users.fees.index', user) }}" class="btn btn-ghost" style="margin-left:0.5rem;text-decoration:none;display:inline-block">Ακύρωση</a>
+    </form>
+  </div>
+{% endblock %}
