@@ -106,7 +106,7 @@ a:focus-visible {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
+  z-index: 600;
   min-height: var(--header-offset);
   display: flex;
   align-items: center;
@@ -124,6 +124,8 @@ a:focus-visible {
 }
 
 .header-inner {
+  position: relative;
+  z-index: 2;
   max-width: 1120px;
   width: 100%;
   margin-inline: auto;
@@ -226,22 +228,59 @@ a:focus-visible {
   transform: translateY(-8px) rotate(-45deg);
 }
 
+.nav-mobile-backdrop {
+  display: none;
+  position: fixed;
+  top: var(--header-offset);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 550;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out), visibility 0.3s var(--ease-out);
+}
+
+.nav-mobile-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .nav-mobile {
   display: none;
   position: fixed;
-  inset: var(--header-offset) 0 0 0;
-  background: rgba(7, 7, 8, 0.98);
-  padding: 1.5rem;
+  top: var(--header-offset);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100vh - var(--header-offset));
+  height: calc(100dvh - var(--header-offset));
+  max-height: calc(100vh - var(--header-offset));
+  max-height: calc(100dvh - var(--header-offset));
+  box-sizing: border-box;
+  background: rgba(12, 13, 16, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
   flex-direction: column;
-  gap: 0.25rem;
-  z-index: 99;
+  gap: 0.15rem;
+  z-index: 560;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.35s var(--ease-out);
+  transition: opacity 0.3s var(--ease-out), visibility 0.3s var(--ease-out);
 }
 
 .nav-mobile.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -258,10 +297,14 @@ a:focus-visible {
 }
 
 .nav-mobile .nav-cta {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+  padding: 0.85rem 1rem !important;
   text-align: center;
+  justify-content: center;
   border-radius: var(--radius);
-  border: none;
+  border: none !important;
+  flex-shrink: 0;
 }
 
 @media (max-width: 860px) {
@@ -270,6 +313,9 @@ a:focus-visible {
   }
   .nav-toggle {
     display: flex;
+  }
+  .nav-mobile-backdrop {
+    display: block;
   }
   .nav-mobile {
     display: flex;
@@ -678,6 +724,42 @@ section {
   max-width: min(100%, 280px);
 }
 
+.cert-org-copy {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.75rem 2rem;
+  margin-top: 2.25rem;
+  text-align: left;
+}
+
+.cert-org-block {
+  margin: 0;
+  padding: 1.25rem 1.35rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.cert-org-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cert-org-block p {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.cert-org-block p:last-child {
+  margin-bottom: 0;
+}
+
 .cert-partners-note {
   margin: 1.5rem auto 0;
   font-size: 0.75rem;
@@ -810,6 +892,25 @@ section {
   padding: 1.25rem 1.5rem;
   background: rgba(230, 57, 46, 0.08);
   border-bottom: 1px solid var(--border);
+}
+
+.schedule-program-lead {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  border-bottom: 1px solid var(--border);
+}
+
+.schedule-subheading {
+  margin: 0;
+  padding: 1.1rem 1.5rem 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .schedule-meta {
@@ -1463,6 +1564,148 @@ section {
   font-size: 0.8125rem;
   color: var(--text-muted);
   margin: 1.5rem 0 0;
+}
+
+/* Στιγμές — φωτογραφίες & βίντεο */
+.gallery-intro {
+  max-width: 62ch;
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.media-gallery-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.media-gallery-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.media-gallery-tab:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.media-gallery-tab.is-active {
+  color: var(--text);
+  border-color: rgba(230, 57, 46, 0.5);
+  background: rgba(230, 57, 46, 0.12);
+}
+
+.media-gallery-tab:focus-visible {
+  outline: 2px solid rgba(230, 57, 46, 0.65);
+  outline-offset: 2px;
+}
+
+.media-gallery-panel.is-hidden {
+  display: none;
+}
+
+.gallery-photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+
+.gallery-photo-card {
+  margin: 0;
+}
+
+.gallery-photo-figure {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.gallery-photo-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gallery-photo-caption {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.gallery-empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.gallery-video-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.gallery-video-card {
+  margin: 0;
+}
+
+.gallery-video-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.35rem;
+}
+
+.gallery-video-caption {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  max-width: 62ch;
+  line-height: 1.5;
+}
+
+.gallery-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0a0a0c;
+}
+
+.gallery-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 /* Character / avatar — νέο layout (cc-) */

@@ -15,9 +15,12 @@
       <a href="{{ route('home') }}"{% if page == 'home' %} aria-current="page"{% endif %}>Αρχική</a>
       <a href="{{ route('programs') }}"{% if page == 'programs' %} aria-current="page"{% endif %}>Πρόγραμμα</a>
       <a href="{{ route('krav-maga') }}"{% if page == 'krav-maga' %} aria-current="page"{% endif %}>Krav Maga</a>
+      <a href="{{ route('gallery') }}"{% if page == 'gallery' %} aria-current="page"{% endif %}>Στιγμές</a>
       <a href="{{ route('about') }}"{% if page == 'about' %} aria-current="page"{% endif %}>Για εμάς</a>
       <a href="{{ route('contact') }}"{% if page == 'contact' %} aria-current="page"{% endif %}>Επικοινωνία</a>
+      {% if config('site.show_leaderboard') %}
       <a href="{{ route('leaderboard') }}"{% if page == 'leaderboard' %} aria-current="page"{% endif %}>Κατάταξη</a>
+      {% endif %}
       {% if nav_user and nav_user.role == 'student' %}
         <a href="{{ route('student.character') }}"{% if page == 'student-character' %} aria-current="page"{% endif %}>Χαρακτήρας</a>
         <a href="{{ route('student.dungeon') }}"{% if page == 'student-dungeon' %} aria-current="page"{% endif %}>Dungeon</a>
@@ -31,6 +34,8 @@
         <a class="nav-cta" href="tel:{{ config('site.phone_tel')|e('html_attr') }}">Κλήση</a>
       {% elseif page == 'krav-maga' %}
         <a class="nav-cta" href="{{ route('programs') }}">Πρόγραμμα</a>
+      {% elseif page == 'gallery' %}
+        <a class="nav-cta" href="{{ route('programs') }}">Πρόγραμμα</a>
       {% else %}
         <a class="nav-cta" href="{{ route('contact') }}">Ρώτησέ μας</a>
       {% endif %}
@@ -41,13 +46,19 @@
       <span></span>
     </button>
   </div>
-  <nav id="mobile-nav" class="nav-mobile" aria-label="Κινητή πλοήγηση" hidden>
+</header>
+{# Το κινητό μενού έξω από το header ώστε το fixed overlay να μην «κόβεται» από flex/stacking του header #}
+<div id="nav-mobile-backdrop" class="nav-mobile-backdrop" aria-hidden="true"></div>
+<nav id="mobile-nav" class="nav-mobile" aria-label="Κινητή πλοήγηση" aria-hidden="true">
     <a href="{{ route('home') }}">Αρχική</a>
     <a href="{{ route('programs') }}">Πρόγραμμα</a>
     <a href="{{ route('krav-maga') }}">Krav Maga</a>
+    <a href="{{ route('gallery') }}">Στιγμές</a>
     <a href="{{ route('about') }}">Για εμάς</a>
     <a href="{{ route('contact') }}">Επικοινωνία</a>
+    {% if config('site.show_leaderboard') %}
     <a href="{{ route('leaderboard') }}">Κατάταξη</a>
+    {% endif %}
     {% if nav_user and nav_user.role == 'student' %}
       <a href="{{ route('student.character') }}">Χαρακτήρας</a>
       <a href="{{ route('student.dungeon') }}">Dungeon</a>
@@ -61,8 +72,9 @@
       <a class="nav-cta" href="tel:{{ config('site.phone_tel')|e('html_attr') }}">Κλήση</a>
     {% elseif page == 'krav-maga' %}
       <a class="nav-cta" href="{{ route('programs') }}">Πρόγραμμα</a>
+    {% elseif page == 'gallery' %}
+      <a class="nav-cta" href="{{ route('programs') }}">Πρόγραμμα</a>
     {% else %}
       <a class="nav-cta" href="{{ route('contact') }}">Ρώτησέ μας</a>
     {% endif %}
-  </nav>
-</header>
+</nav>

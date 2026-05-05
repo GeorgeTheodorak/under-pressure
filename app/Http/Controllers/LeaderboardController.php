@@ -14,6 +14,10 @@ class LeaderboardController extends Controller
 
     public function __invoke(Request $request, GamificationService $gamification): View
     {
+        if (! config('site.show_leaderboard', false)) {
+            abort(404);
+        }
+
         $tab = $request->query('tab', 'points');
         if (! is_string($tab) || ! in_array($tab, self::TABS, true)) {
             $tab = 'points';

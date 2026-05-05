@@ -21,6 +21,7 @@ Route::get('/programs', [PageController::class, 'programs'])->name('programs');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/krav-maga', [PageController::class, 'kravMaga'])->name('krav-maga');
+Route::get('/stigmes', [PageController::class, 'gallery'])->name('gallery');
 
 Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
 

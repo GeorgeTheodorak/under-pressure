@@ -24,6 +24,7 @@
           <p class="student-dashboard-links" style="margin-top: 1rem">
             <a href="{{ route('student.character') }}" class="btn btn-primary" style="display: inline-flex; margin-right: 0.5rem">Ο χαρακτήρας μου</a>
             <a href="{{ route('student.dungeon') }}" class="btn btn-ghost" style="display: inline-flex; margin-right: 0.5rem">Dungeon</a>
+            <a href="{{ route('gallery') }}" class="btn btn-ghost" style="display: inline-flex; margin-right: 0.5rem">Στιγμές</a>
           </p>
           <form method="post" action="{{ route('student.logout') }}" class="student-logout-form">
             <input type="hidden" name="_token" value="{{ csrf_token() }}" />
@@ -63,9 +64,12 @@
     <div class="student-panel student-tier-panel">
       <p class="student-tier-label">Βαθμίδα</p>
       <p class="student-tier-value">{{ tier_label|e }}</p>
+      {% if config('site.show_leaderboard') %}
       <a href="{{ route('leaderboard') }}" class="btn btn-ghost" style="margin-top: 0.75rem; display: inline-flex">Όλες οι κατατάξεις</a>
+      {% endif %}
     </div>
 
+    {% if config('site.show_leaderboard') %}
     <div class="student-panel">
       <h2 class="student-panel-title">Θέση στις κατατάξεις</h2>
       <p class="student-ranks-hint">Οι θέσεις για μήνα και εβδομάδα βασίζονται στις παρουσίες QR εντός της τρέχουσας περιόδου.</p>
@@ -77,6 +81,7 @@
         <li><span>Παρουσίες εβδομάδας</span> <strong>#{{ ranks.week_visits }}</strong></li>
       </ul>
     </div>
+    {% endif %}
 
     <div class="student-panel">
       <h2 class="student-panel-title">Σήματα ({{ badges_unlocked }} / {{ badges|length }})</h2>

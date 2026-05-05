@@ -4,19 +4,32 @@
   var header = document.querySelector(".site-header");
   var toggle = document.querySelector(".nav-toggle");
   var mobileNav = document.querySelector(".nav-mobile");
+  var navBackdrop = document.getElementById("nav-mobile-backdrop");
 
   function closeMobileNav() {
     if (!toggle || !mobileNav) return;
     toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Άνοιγμα μενού");
     mobileNav.classList.remove("is-open");
+    mobileNav.setAttribute("aria-hidden", "true");
     document.body.classList.remove("nav-open");
+    if (navBackdrop) {
+      navBackdrop.classList.remove("is-open");
+      navBackdrop.setAttribute("aria-hidden", "true");
+    }
   }
 
   function openMobileNav() {
     if (!toggle || !mobileNav) return;
     toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", "Κλείσιμο μενού");
     mobileNav.classList.add("is-open");
+    mobileNav.setAttribute("aria-hidden", "false");
     document.body.classList.add("nav-open");
+    if (navBackdrop) {
+      navBackdrop.classList.add("is-open");
+      navBackdrop.setAttribute("aria-hidden", "false");
+    }
   }
 
   if (toggle && mobileNav) {
@@ -29,6 +42,10 @@
     mobileNav.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", closeMobileNav);
     });
+
+    if (navBackdrop) {
+      navBackdrop.addEventListener("click", closeMobileNav);
+    }
   }
 
   window.addEventListener("keydown", function (e) {
@@ -64,6 +81,38 @@
     revealEls.forEach(function (el) {
       el.classList.add("is-visible");
     });
+  }
+
+  var mediaGallery = document.getElementById("media-gallery");
+  if (mediaGallery) {
+    var tabButtons = mediaGallery.querySelectorAll(".media-gallery-tab[data-tab]");
+    var panels = mediaGallery.querySelectorAll(".media-gallery-panel[data-panel]");
+
+    function activateGalleryTab(name) {
+      tabButtons.forEach(function (btn) {
+        var tab = btn.getAttribute("data-tab");
+        var on = tab === name;
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        btn.tabIndex = on ? 0 : -1;
+        btn.classList.toggle("is-active", on);
+      });
+      panels.forEach(function (panel) {
+        var p = panel.getAttribute("data-panel");
+        var on = p === name;
+        panel.toggleAttribute("hidden", !on);
+        panel.classList.toggle("is-hidden", !on);
+      });
+    }
+
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var name = btn.getAttribute("data-tab");
+        if (name) activateGalleryTab(name);
+      });
+    });
+
+    var defaultTab = mediaGallery.getAttribute("data-default-tab") || "photos";
+    activateGalleryTab(defaultTab === "videos" ? "videos" : "photos");
   }
 
   var contactForm = document.getElementById("contact-form");
