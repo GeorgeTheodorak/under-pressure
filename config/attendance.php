@@ -2,7 +2,8 @@
 
 return [
 
-    'student_registration_enabled' => env('STUDENT_REGISTRATION_ENABLED', true),
+    /** Δημόσια εγγραφή στο /register — `STUDENT_REGISTRATION_ENABLED=true` στο .env για επανενεργοποίηση. */
+    'student_registration_enabled' => filter_var(env('STUDENT_REGISTRATION_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
 
     'points_per_check_in' => 10,
 

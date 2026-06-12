@@ -15,7 +15,7 @@ class RegisterController extends Controller
     public function create(): View|RedirectResponse
     {
         if (! config('attendance.student_registration_enabled')) {
-            abort(403, 'Η εγγραφή νέων μαθητών είναι προσωρινά κλειστή.');
+            abort(404);
         }
 
         if (Auth::check()) {
@@ -32,7 +32,7 @@ class RegisterController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (! config('attendance.student_registration_enabled')) {
-            abort(403);
+            abort(404);
         }
 
         $data = $request->validate([
