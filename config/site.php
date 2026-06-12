@@ -1,8 +1,8 @@
 <?php
 
 return [
-    /** Προσωρινά κρυφό τμήμα «Ιστορία» στη σελίδα Krav Maga — `SITE_SHOW_KRAV_HISTORY=true` στο .env για επανενεργοποίηση. */
-    'show_krav_history' => filter_var(env('SITE_SHOW_KRAV_HISTORY', false), FILTER_VALIDATE_BOOLEAN),
+    /** Τμήμα «Ιστορία» στη σελίδα Krav Maga — `SITE_SHOW_KRAV_HISTORY=false` στο .env για απόκρυψη. */
+    'show_krav_history' => filter_var(env('SITE_SHOW_KRAV_HISTORY', true), FILTER_VALIDATE_BOOLEAN),
 
     /** Δημόσια κατάταξη (/leaderboard) και συνδέσεις στο μενού — `SITE_SHOW_LEADERBOARD=true` για επανενεργοποίηση. */
     'show_leaderboard' => filter_var(env('SITE_SHOW_LEADERBOARD', false), FILTER_VALIDATE_BOOLEAN),

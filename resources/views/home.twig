@@ -70,8 +70,9 @@
       <p>Εκπαιδευτές με εμπειρία σε Krav Maga, strength &amp; conditioning και yoga.</p>
     </div>
     {% include 'partials.trainers-grid' with { show_trainer_certs: false } %}
-    <p style="margin-top: 2rem; text-align: center">
+    <p style="margin-top: 2rem; text-align: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center">
       <a class="btn btn-ghost" href="{{ route('about') }}">Γνώρισε τον ρυθμό μας</a>
+      <a class="btn btn-ghost" href="{{ route('gallery') }}">Στιγμές από το σχολείο</a>
     </p>
   </section>
 

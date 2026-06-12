@@ -22,6 +22,7 @@ class PageController extends Controller
             'page' => 'programs',
             'title' => 'Πρόγραμμα — Under Pressure',
             'meta_description' => 'Πρόγραμμα μαθημάτων Krav Maga, Strength & Conditioning και Yoga στο Under Pressure.',
+            'schedule_programs' => config('schedule', []),
         ]);
     }
 

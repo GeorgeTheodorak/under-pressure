@@ -5,99 +5,43 @@
     <div class="container">
       <p class="section-kicker" style="margin-bottom: 0.5rem">Μαθήματα</p>
       <h1>Πρόγραμμα</h1>
-      <p>Krav Maga · Strength &amp; Conditioning · Yoga</p>
+      <p>Krav Maga · Strength &amp; Conditioning · Yoga — κάθε γραμμή δείχνει ξεκάθαρα ώρα και τμήμα.</p>
     </div>
   </header>
 
-  <section class="container" style="padding-top: 2.5rem">
+  <section class="container" style="padding-top: 2.5rem; padding-bottom: 4rem">
     <div class="schedule-wrap">
-      <article class="schedule-program reveal">
-        <h2>Krav Maga</h2>
-        <div class="schedule-table-wrap">
-          <table class="schedule-table">
-            <thead>
-              <tr>
-                <th scope="col">Ημέρα</th>
-                <th scope="col">Ώρες</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="day">Δευτέρα</td><td>20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Τρίτη</td><td>09:00 – 10:00 · 18:00 – 19:00 <span class="slot-tag">KIDS</span> · 20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Τετάρτη</td><td>20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Πέμπτη</td><td>09:00 – 10:00 · 18:00 – 19:00 <span class="slot-tag">KIDS</span> · 20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Παρασκευή</td><td>09:00 – 10:00 · 18:00 – 19:00 <span class="slot-tag">KIDS</span> · 20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Σάββατο</td><td>12:00 – 13:00 <span class="slot-tag">fight club</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+      {% for program in schedule_programs %}
+        <article class="schedule-program reveal">
+          <h2>{{ program.title|e }}</h2>
+          {% if program.lead is defined and program.lead %}
+            <p class="schedule-program-lead">{{ program.lead|e }}</p>
+          {% endif %}
+          {% if program.meta is defined and program.meta|length > 0 %}
+            <div class="schedule-meta">
+              {% for item in program.meta %}
+                <span>{{ item|e }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
 
-      <article class="schedule-program reveal">
-        <h2>Strength &amp; Conditioning</h2>
-        <p class="schedule-program-lead">Δύο τμήματα, ίδια φιλοσοφία: ενδυνάμωση, αντοχή και τεχνική ποιότητα.</p>
-        <h3 class="schedule-subheading">Με Χρήστο Βενετόπουλο</h3>
-        <div class="schedule-meta">
-          <span><strong>Διάρκεια:</strong> 1 ώρα</span>
-        </div>
-        <div class="schedule-table-wrap">
-          <table class="schedule-table">
-            <thead>
-              <tr><th scope="col">Ημέρα</th><th scope="col">Ώρες</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="day">Δευτέρα</td><td>10:00 – 11:00 · 19:00 – 20:00</td></tr>
-              <tr><td class="day">Τρίτη</td><td>10:00 – 11:00 · 20:00 – 21:00</td></tr>
-              <tr><td class="day">Τετάρτη</td><td>19:00 – 20:00</td></tr>
-              <tr><td class="day">Πέμπτη</td><td>19:00 – 20:00</td></tr>
-              <tr><td class="day">Παρασκευή</td><td>19:00 – 20:00</td></tr>
-              <tr><td class="day">Σάββατο</td><td>11:00 – 12:00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <h3 class="schedule-subheading">Με Παναγιώτη Μπουγιούρη</h3>
-        <div class="schedule-meta">
-          <span><strong>Διάρκεια:</strong> 1 ώρα</span>
-        </div>
-        <div class="schedule-table-wrap">
-          <table class="schedule-table">
-            <thead>
-              <tr><th scope="col">Ημέρα</th><th scope="col">Ώρες</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="day">Δευτέρα</td><td>10:00 – 11:00</td></tr>
-              <tr><td class="day">Τρίτη</td><td>10:00 – 11:00 · 18:00 – 19:00 · 19:00 – 20:00 · 20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Τετάρτη</td><td>10:00 – 11:00 · 18:00 – 19:00 · 19:00 – 20:00 · 20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Πέμπτη</td><td>10:00 – 11:00 · 18:00 – 19:00 · 19:00 – 20:00 · 20:00 – 21:00 · 21:00 – 22:00</td></tr>
-              <tr><td class="day">Παρασκευή</td><td>10:00 – 11:00 · 18:00 – 19:00 · 19:00 – 20:00</td></tr>
-              <tr><td class="day">Σάββατο</td><td>12:00 – 13:00</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="schedule-program reveal">
-        <h2>Vinyasa yoga</h2>
-        <div class="schedule-meta">
-          <span><strong>Διάρκεια:</strong> 1 ώρα</span>
-          <span><strong>Εκπαιδεύτρια:</strong> Ουρανία Λεγάτου</span>
-        </div>
-        <div class="schedule-table-wrap">
-          <table class="schedule-table">
-            <thead>
-              <tr><th scope="col">Ημέρα</th><th scope="col">Ώρες</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="day">Δευτέρα</td><td>18:00 – 19:00</td></tr>
-              <tr><td class="day">Τρίτη</td><td>17:00 – 18:00</td></tr>
-              <tr><td class="day">Τετάρτη</td><td>09:00 – 10:00</td></tr>
-              <tr><td class="day">Πέμπτη</td><td>17:00 – 18:00</td></tr>
-              <tr><td class="day">Παρασκευή</td><td>11:00 – 12:00</td></tr>
-              <tr><td class="day">Σάββατο</td><td>10:00 – 11:00</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+          {% if program.subsections is defined and program.subsections|length > 0 %}
+            {% for block in program.subsections %}
+              <h3 class="schedule-subheading">{{ block.heading|e }}</h3>
+              {% if block.meta is defined and block.meta|length > 0 %}
+                <div class="schedule-meta">
+                  {% for item in block.meta %}
+                    <span>{{ item|e }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              {% include 'partials.schedule-table' with { days: block.days } %}
+            {% endfor %}
+          {% elseif program.days is defined %}
+            {% include 'partials.schedule-table' with { days: program.days } %}
+          {% endif %}
+        </article>
+      {% endfor %}
     </div>
   </section>
 {% endblock %}

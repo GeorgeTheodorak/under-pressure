@@ -1,0 +1,27 @@
+{# days: list<{day, slots: list<{time, label}>}> #}
+<div class="schedule-table-wrap">
+  <table class="schedule-table schedule-table--slots">
+    <thead>
+      <tr>
+        <th scope="col">Ημέρα</th>
+        <th scope="col">Ώρα</th>
+        <th scope="col">Τμήμα</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for dayRow in days %}
+        {% for slot in dayRow.slots %}
+          <tr>
+            {% if loop.first %}
+              <td class="day" rowspan="{{ dayRow.slots|length }}">{{ dayRow.day|e }}</td>
+            {% endif %}
+            <td class="schedule-time">{{ slot.time|e }}</td>
+            <td class="schedule-label">
+              <span class="schedule-label-text{% if slot.label in ['Krav Kids', 'Fight club'] %} schedule-label-text--accent{% endif %}">{{ slot.label|e }}</span>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

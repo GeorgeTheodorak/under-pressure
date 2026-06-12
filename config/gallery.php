@@ -16,9 +16,14 @@
 return [
     'intro' => 'Φωτογραφίες και βίντεο από προπονήσεις και δράσεις του σχολείου — για να θυμάσαι τι έζησες στο χαλί ή να δεις το κλίμα πριν έρθεις την πρώτη φορά.',
 
+  /*
+   * Ανέβασε αρχεία στο public/images/gallery/ και πρόσθεσε γραμμές παρακάτω.
+   * Για βίντεο: βάλε το YouTube ID (μετά το v= στο URL) στο youtube_id.
+   */
     'photos' => [
-        // Παράδειγμα (ξεσχολίασε τις γραμμές όταν ανέβεις εικόνα):
-        // ['src' => 'images/gallery/training-01.jpg', 'alt' => 'Προπόνηση Krav Maga', 'caption' => 'Ενηλίκων τμήμα'],
+        // ['src' => 'images/gallery/krav-adults.jpg', 'alt' => 'Προπόνηση Krav Maga ενηλίκων', 'caption' => 'Ενήλικες'],
+        // ['src' => 'images/gallery/krav-kids.jpg', 'alt' => 'Προπόνηση Krav Kids', 'caption' => 'Krav Kids'],
+        // ['src' => 'images/gallery/sc-session.jpg', 'alt' => 'Strength & Conditioning', 'caption' => 'S&C'],
     ],
 
     'videos' => [
